@@ -1,0 +1,205 @@
+####################################
+# The following are general settings
+####################################
+
+# Experiment name, more details in Section 'Experiment Name Explanation'
+# NAME: twostream_three_zeroconv_humanmore
+# NAME: twostream_three_zeroconv
+# NAME: twostream_share_zeroconv_nofrozenlamp_humanmore
+# NAME: twostream_no_zeroconv_cross_w_style
+# NAME: twostream_share_zeroconv_frozenmld_middleself_vaecontra
+# NAME: twostream_share_zeroconv_frozenmld_middleself_concatsty_2conv
+# NAME: twostream_share_zeroconv_frozenmld_middleself
+# NAME: test_data_case_smoodi
+# NAME: select_case_smoodi
+NAME: generalization
+# NAME: new_mulsmo_text2former_train_styletemporal
+# NAME: new_mulsmo_text2former_train
+# NAME: twostream_share_zeroconv_frozenmld_middlealso
+# NAME: twostream_share_zeroconv_fro.zenmld_all
+# NAME: twostream_share_zeroconv_frozenmld_onlyencoder
+# NAME: twostream_three_zeroconv_styletoken_contrastive
+# NAME: twostream_share_zeroconv_humanmore
+# NAME: CMLD_MOCAP_MCLIP_M_WO_KL #
+# NAME: VAE_100STYLE_HumanML3D #
+
+#MLD: f(z_t,t) + alpha[f(z_t,t,Tx) - f(z_t,t)]
+
+#Current;v0: f(z_t,t,Cx) + alpha[f(z_t,t,Cx,Tx) - f(z_t,t,Cx)] good
+#V1:f(z_t,t) + alpha[f(z_t,t,Cx,Tx) - f(z_t,t)] good
+#V2:f(z_t,t) + alpha[f(z_t,t,Cx) - f(z_t,t)] + alpha[f(z_t,t,Tx) - f(z_t,t] good
+#V3:f(z_t,t) + + alpha[f(z_t,t,Tx) - f(z_t,t] + alpha[f(z_t,t,Cx,Tx) - f(z_t,t)] 
+#V4:f(z_t,t) + + alpha[f(z_t,t,Tx) - f(z_t,t] + alpha[f(z_t,t,Cx,Tx) - f(z_t,t,Tx)] 
+
+#V5:f(z_t,t,Cx) + alpha[f(z_t,t,Tx,Cx) - f(z_t,t,Cx] + alpha[f(z_t,t,Cx,Tx) - f(z_t,t,Tx)]
+#V6:f(z_t,t)  + alpha[f(z_t,t,Tx,Cx) - f(z_t,t,Cx] + alpha[f(z_t,t,Cx,Tx) - f(z_t,t,Tx)]
+
+#CMLD_100STYLE_W_STYLETEXT #_JUST_STYLEINPUT #_FRZSE
+# NAME: Test
+# Debug mode. Set to True will enter the debug mode, then the program will
+# 1. use a tiny dataset for trianing and evaluation
+# 2. validate more intensively
+# 3. will not use `wandb logger`
+DEBUG: False
+# Devices. Optional: “cpu”, “gpu”
+ACCELERATOR: 'gpu'
+# Index of GPUs eg. [0] or [0,1,2,3]
+# DEVICE: [0,1,2,3]
+DEVICE: [0,1,2,3,4,5,6,7]
+# DEVICE: [2]
+
+#####################################
+# The following are training settings
+#####################################
+TRAIN:
+  # Model stage. Optional: "vae", "diffusion"
+  STAGE:  "diffusion" #diffusion
+  # Training dataset name
+  DATASETS: ['humanml3d']
+  # Number of dataloader workers
+  NUM_WORKERS: 8
+  # Size of batches
+  BATCH_SIZE: 64
+  # Total epochs for training
+  END_EPOCH: 500
+
+  # RESUME: ./experiments/mld/CMLD_100STYLE_W_STYLETEXT_CYCLE100_V1_01 # Resume training from this path
+  # PRETRAINED: ./experiments/mld/CMLD_100STYLE_W_STYLETEXT_CYCLE100_V1_01_WO_CYCLE/checkpoints/epoch=49.ckpt
+  # RESUME: "./experiments/mld/CMLD_100STYLE_W_STYLETEXT_CYCLE100_V1_01_COMBINE"
+  # PRETRAINED_VAE: ../motion-latent-diffusion/experiments/mld/vae_contrastive/checkpoints/epoch=5999.ckpt  # vae model path
+  PRETRAINED_VAE: ../smoodi/src/experiments/1222_mld_humanml3d_FID041.ckpt # vae model path
+  PRETRAINED_MLD: ../smoodi/src/experiments/1222_mld_humanml3d_FID041.ckpt # vae model path
+  
+  # LaMP_MLD+Temporal VAE
+  # PRETRAINED_VAE: ../motion-latent-diffusion/experiments/mld/mld_temporal_lamp/epoch=4599.ckpt # vae model path
+  # PRETRAINED_MLD: ../motion-latent-diffusion/experiments/mld/mld_temporal_lamp/epoch=4599.ckpt # vae model path  
+
+  # PRETRAINED_VAE: ../motion-latent-diffusion/experiments/mld/VAE_part_contrastive/checkpoints/epoch=5999.ckpt  # vae model path
+  # PRETRAINED_MLD: ../SMooDi/epoch=5999.ckpt  # vae model path
+  # PRETRAINED_STYLE: ./experiments/style_encoder_moc.ap500.pt
+  PRETRAINED_STYLE: ../smoodi/src/experiments/style_classifier.pt
+  # PRETRAINED_STYLE: ./experiments/style_encoder_robust100.pt
+  # PRETRAINED_STYLE: ./experiments/mld/style_classification_temporal/style_encoder_robust47200.pt
+  OPTIM:
+    TYPE: AdamW # Optimizer type
+    LR: 1e-4 # Learning rate
+    # LR: 2e-4 # Learning rate
+  # Ablation study configurations.
+  ABLATION:
+    SKIP_CONNECT: True
+    PE_TYPE: mld
+    DIFF_PE_TYPE: mld
+
+#####################################
+# The following are validation settings
+#####################################
+EVAL:
+  DATASETS: ['humanml3d'] # Evaluating datasets
+  BATCH_SIZE: 32 # Evaluating Batch size
+  SPLIT: test
+
+#####################################
+# The following are testing settings 
+#####################################
+TEST:
+  # CHECKPOINTS: ./experiments/mld/twostream_share_zeroconv_frozenmld_middlealso/checkpoints/epoch=599.ckpt # Pretrained model path
+  # previous
+  CHECKPOINTS: ./experiments/mld/twostream_share_zeroconv_frozenmld_middleself/checkpoints/epoch=599.ckpt # Pretrained model path
+  # CHECKPOINTS: ./experiments/mld/new_mulsmo_text2former_train/checkpoints/epoch=299.ckpt # Pretrained model path
+  # CHECKPOINTS: ./experiments/mld/twostream_share_zeroconv_frozenmld_all/checkpoints/epoch=599.ckpt # Pretrained model path
+  # CHECKPOINTS: ./experiments/mld/mld_style_3/checkpoints/epoch=799.ckpt # Pretrained model path
+  # CHECKPOINTS: ../smoodi/src/experiments/SMooDi.ckpt # Pretrained model path
+  # CHECKPOINTS: ./experiments/mld/CMLD_100STYLE_W_STYLETEXT_CYCLE100_V1_01/checkpoints/epoch=49.ckpt # Pretrained model path
+  # CHECKPOINTS: ./experiments/mld/part_style/checkpoints/epoch=499.ckpt # Pretrained model path
+
+  DATASETS: ['humanml3d'] # training datasets
+  SPLIT: test
+  BATCH_SIZE: 1 # training Batch size
+  # BATCH_SIZE: 83 # training Batch size
+  MEAN: false
+  NUM_SAMPLES: 1
+  FACT: 1
+
+#####################################
+# The following are basic datasets settings
+#####################################
+DATASET:
+  JOINT_TYPE: 'humanml3d' # join type
+
+#####################################
+# The following are metric settings
+#####################################
+METRIC:
+  TYPE: ['TM2TMetrics']
+
+# TM2TMetrics_Walk TM2TMetrics_MST TM2TMetrics_MST_XIA TemosMetric
+#####################################
+# The following are training losses settings
+#####################################
+LOSS:
+  TYPE: mld # Losses type
+  LAMBDA_LATENT: 1.0e-5 # Lambda for latent Losses
+  LAMBDA_KL: 1.0e-4 # Lambda for kl Losses
+  LAMBDA_REC: 1.0 # Lambda for reconstruction Losses
+  LAMBDA_GEN: 1.0 # Lambda for text-motion generation losses
+  LAMBDA_CROSS: 1.0 # Lambda for reconstruction Losses
+  LAMBDA_CYCLE: 0.0 # Lambda for cycle Losses
+  LAMBDA_PRIOR: 0.0
+  DIST_SYNC_ON_STEP: False # Sync Losses on step when distributed trained
+
+#####################################
+# The following are basic model settings
+#####################################
+model:
+  vae: true # whether vae model
+  model_type: mld # model type
+  condition: 'text'
+  latent_dim: [1, 256] # latent dimension
+  ff_size: 1024 #
+  num_layers: 9 # number of layers
+  num_head: 4 # number of head layers
+  droupout: 0.5 # dropout rate
+  activation: gelu # activation type
+  # guidance_scale: 9 #7.5 #
+  guidance_scale: 15 #7.5 #
+  guidance_scale_style: 1.6 #6.5 #7.5 #
+  # guidance_scale_style: 0.5 #6.5 #7.5 #
+  guidance_uncondp: 0.1 # 0.1 0.25 0.5
+  guidance_uncondp_style: 0.1
+
+  cmld: true #true
+  is_train_motionclip: False
+  is_control: true #true
+  is_guidance: true  
+  # is_guidance: false  
+  is_regularizer: False
+  is_cycle: true #true
+  # is_recon: true #False
+  is_recon: false #False
+  is_adain: False
+  is_tri: False
+  is_infoNCE: False
+  is_style_recon: False 
+  # is_test: false 
+  is_test: true  
+  is_test_walk: False
+  is_style_text: False
+  
+  is_test_xia: False
+  is_single: False
+  is_puzzle: False
+  # guidance_mode: 'v1' 
+  guidance_mode: 'v2'
+# 
+#####################################
+# The following are loggers settings
+#####################################
+LOGGER:
+  SACE_CHECKPOINT_EPOCH: 100
+  LOG_EVERY_STEPS: 1
+  VAL_EVERY_STEPS: 10000
+  TENSORBOARD: True
+  WANDB:
+    PROJECT: null
+    OFFLINE: False
+    RESUME_ID: null
