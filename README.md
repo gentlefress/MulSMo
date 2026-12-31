@@ -26,33 +26,14 @@
   <a href="#setup">🛠️&nbsp;Setup</a> &nbsp;·&nbsp;
   <a href="#data">🗂️&nbsp;Data</a> &nbsp;·&nbsp;
   <a href="#training">🚀&nbsp;Training</a> &nbsp;·&nbsp;
+  <a href="#experiments">🎬&nbsp;Experiments</a> &nbsp;·&nbsp;
   <a href="#offline-tests">🧪&nbsp;Tests</a>
 </p>
 
 <p align="center">
-  <a href="assets/multimodal.png"><img src="assets/multimodal.png" width="100%" alt="Motion sequences generated from four text styles and four images, including a penguin and a dinosaur"></a><br>
-  <em><a href="https://arxiv.org/html/2412.09901v2#S3.F6">Figure 6</a> · Style from text (top) and reference images (bottom).</em>
+  <a href="assets/framework.png"><img src="assets/framework.png" width="100%" alt="A trainable style network exchanges features with a frozen motion generator through zero-initialized linear layers"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S1.F2">Figure 2</a> · Features flow in both directions between the trainable style network (green) and the frozen generator (blue).</em>
 </p>
-
-<details>
-<summary>🎭 See all three ways to control style</summary>
-
-<p align="center">
-  <a href="assets/teaser.png"><img src="assets/teaser.png" width="520" alt="Character animations driven by a chicken-like motion, the word Depressed, or a dinosaur image"></a><br>
-  <em><a href="https://arxiv.org/html/2412.09901v2#S1.F1">Figure 1</a> · A reference motion, a text description or an image can supply the style.</em>
-</p>
-
-</details>
-
-<details>
-<summary>🎬 Compare motion transfer with SMooDi on 100STYLE</summary>
-
-<p align="center">
-  <a href="assets/comparison.png"><img src="assets/comparison.png" width="100%" alt="Reference motions, SMooDi outputs and MulSMo outputs for four styles and action prompts"></a><br>
-  <em><a href="https://arxiv.org/html/2412.09901v2#S3.F7">Figure 7</a> · Reference motions (top), SMooDi (middle) and MulSMo (bottom).</em>
-</p>
-
-</details>
 
 <a id="method"></a>
 
@@ -60,13 +41,8 @@
 
 **MulSMo** separates what a character does from how it moves. For example, the prompt “walks in a circle” specifies the path, while a dinosaur image supplies the style. A learned adaptor maps text and image features into the same space as motion references.
 
-<p align="center">
-  <a href="assets/framework.png"><img src="assets/framework.png" width="100%" alt="A trainable style network exchanges features with a frozen motion generator through zero-initialized linear layers"></a><br>
-  <em><a href="https://arxiv.org/html/2412.09901v2#S1.F2">Figure 2</a> · Features flow in both directions between the trainable style network (green) and the frozen generator (blue).</em>
-</p>
-
 > [!NOTE]
-> This repository provides the **MulSMo-MLD** training variant. The figures above come from the [paper](https://arxiv.org/pdf/2412.09901), whose main experiments use MaTLD with LaMP. The provided training scripts cover motion conditioning and text–motion adaptor training.
+> This repository provides the **MulSMo-MLD** training variant. The main experiments in the [paper](https://arxiv.org/pdf/2412.09901) use MaTLD with LaMP. The provided training scripts cover motion conditioning and text–motion adaptor training.
 
 <a id="setup"></a>
 
@@ -202,6 +178,35 @@ python train.py --output outputs/mulsmo --resume outputs/mulsmo/last.pt --epochs
 ```
 
 Each checkpoint contains `args`, `epoch`, `optimizer` and `state_dict`. Model keys use the prefixes `denoiser.` for MulSMo, `vae.` and `denoiser.` for vanilla MLD, `style_encoder.` and `centers.` for classification, and `textproj.` for the adaptor. External CLIP weights stay separate.
+
+<a id="experiments"></a>
+
+## 🎬 Experiments
+
+These qualitative results come from the [MulSMo paper](https://arxiv.org/pdf/2412.09901). Click any figure to view it at full resolution.
+
+### Motion, text and image control
+
+<p align="center">
+  <a href="assets/teaser.png"><img src="assets/teaser.png" width="520" alt="Character animations driven by a chicken-like motion, the word Depressed, or a dinosaur image"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S1.F1">Figure 1</a> · A reference motion, a text description or an image can supply the style.</em>
+</p>
+
+### Text and image prompts
+
+<p align="center">
+  <a href="assets/multimodal.png"><img src="assets/multimodal.png" width="100%" alt="Motion sequences generated from four text styles and four images, including a penguin and a dinosaur"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S3.F6">Figure 6</a> · Style from text (top) and reference images (bottom).</em>
+</p>
+
+### Motion transfer on 100STYLE
+
+Each column pairs a reference style with an action prompt. In the Dinosaur example, the prompt asks the character to sit down and then stand up.
+
+<p align="center">
+  <a href="assets/comparison.png"><img src="assets/comparison.png" width="100%" alt="Reference motions, SMooDi outputs and MulSMo outputs for four styles and action prompts"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S3.F7">Figure 7</a> · Reference motions (top), SMooDi (middle) and MulSMo (bottom).</em>
+</p>
 
 <a id="offline-tests"></a>
 
