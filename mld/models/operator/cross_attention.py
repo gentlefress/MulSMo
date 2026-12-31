@@ -241,7 +241,7 @@ class TransformerEncoderLayertemporal(nn.Module):
             return self.forward_pre(src, src_mask, src_key_padding_mask, pos)
         return self.forward_post(src, src_mask, src_key_padding_mask, pos)        
 class TwoStreamSkipTransformerEncoder(nn.Module):
-    def __init__(self, encoder_layer, num_layers, norm=None,return_intermediate=False):
+    def __init__(self, encoder_layer, num_layers, norm=None, return_intermediate=False):
         super().__init__()
         self.d_model = encoder_layer.d_model
 
@@ -250,81 +250,70 @@ class TwoStreamSkipTransformerEncoder(nn.Module):
 
         assert num_layers % 2 == 1
 
-        num_block = (num_layers-1)//2
+        num_block = (num_layers - 1) // 2
 
         self.input_blocks = _get_clones(encoder_layer, num_block)
         self.middle_block = _get_clone(encoder_layer)
         self.output_blocks = _get_clones(encoder_layer, num_block)
         self.style_input_blocks = _get_clones(encoder_layer, num_block)
-        # self.style_middle_block = _get_clone(encoder_layer)
-        # self.style_output_blocks = _get_clones(encoder_layer, num_block)
-        self.linear_blocks = _get_clones(nn.Linear(2*self.d_model, self.d_model), num_block)
-        # self.style_linear_blocks = _get_clones(nn.Linear(2*self.d_model, self.d_model), num_block)    
+        self.linear_blocks = _get_clones(
+            nn.Linear(2 * self.d_model, self.d_model), num_block
+        )
         self._reset_parameters()
-        self.zero_convs_enc = zero_module(nn.ModuleList([nn.Linear(self.d_model, self.d_model) for _ in range(num_block)]))
-        self.zero_convs_enc_s = zero_module(nn.ModuleList([nn.Linear(self.d_model, self.d_model) for _ in range(num_block)]))
-        # self.conv_s = (nn.ModuleList([nn.Conv1d(6, 3, 1, padding=0) for _ in range(num_block)]))
-        # self.conv_c = (nn.ModuleList([nn.Conv1d(3, 3, 1, padding=0) for _ in range(num_block)]))
-        # self.zero_convs_dec = zero_module(nn.ModuleList([nn.Linear(self.d_model, self.d_model) for _ in range(num_block)]))
-        # self.zero_convs_dec_s = zero_module(nn.ModuleList([nn.Linear(self.d_model, self.d_model) for _ in range(num_block)]))
-        # self.zero_convs_m = zero_module(nn.ModuleList([nn.Linear(self.d_model, self.d_model) for _ in range(1)]))
-        # self.zero_convs_ms = zero_module(nn.ModuleList([nn.Linear(self.d_model, self.d_model) for _ in range(1)]))
+        self.zero_convs_enc = zero_module(
+            nn.ModuleList(
+                [nn.Linear(self.d_model, self.d_model) for _ in range(num_block)]
+            )
+        )
+        self.zero_convs_enc_s = zero_module(
+            nn.ModuleList(
+                [nn.Linear(self.d_model, self.d_model) for _ in range(num_block)]
+            )
+        )
         self.alpha = 1.0
-        self.bata = 0.5
 
     def _reset_parameters(self):
         for p in self.parameters():
             if p.dim() > 1:
                 nn.init.xavier_uniform_(p)
 
-    def forward(self, src, style_src,
-                mask: Optional[Tensor] = None, style_mask: Optional[Tensor] = None,
-                src_key_padding_mask: Optional[Tensor] = None, style_src_key_padding_mask: Optional[Tensor] = None,
-                pos: Optional[Tensor] = None, style_pos: Optional[Tensor] = None):
-        x = src
-        x_s = style_src
-        hs_base = []
-        hs_ctr = []            
-        # for module_base, module_ctr, zero, zero_s, conv_c, conv_s in zip(self.input_blocks, self.style_input_blocks, self.zero_convs_enc, self.zero_convs_enc_s, self.conv_c, self.conv_s):        
-        for module_base, module_ctr, zero, zero_s in zip(self.input_blocks, self.style_input_blocks, self.zero_convs_enc, self.zero_convs_enc_s):        
-            x = module_base(x, src_mask=mask,src_key_padding_mask=src_key_padding_mask, pos=pos)
-            x_s = module_ctr(x_s, src_mask=style_mask,src_key_padding_mask=style_src_key_padding_mask, pos=style_pos)
-            # x = x + self.alpha * conv_c(zero_s(x_s).permute(1,0,2)).permute(1,0,2)        
-            x = x + self.alpha * zero_s(x_s)          
-            hs_base.append(x)
-            hs_ctr.append(x_s)                                  
-            x_s = x_s + zero(x) * self.alpha         
-            # x_s = conv_s(torch.cat([x_s, zero(x) * self.bata], dim=0).permute(1,0,2)).permute(1,0,2)           
-        x = self.middle_block(x, src_mask=mask, src_key_padding_mask=src_key_padding_mask, pos=pos)
-        # x_s = self.style_middle_block(x_s, src_mask=style_mask, src_key_padding_mask=style_src_key_padding_mask, pos=style_pos)
-        # x = x + self.alpha * self.zero_convs_ms[0](x_s)
-        # x_s = x_s + self.zero_convs_m[0](x) * self.alpha  
-        # x = x + self.alpha * self.zero_convs_enc[0](x_s)
-        # x_s = x_s + self.zero_convs_enc_s[0](x) * self.bata                 
-        size = len(self.output_blocks)
-        # for module_base, module_ctr, zero, zero_s, linear, linear_s in zip(self.output_blocks, self.style_output_blocks, self.zero_convs_enc, self.zero_convs_enc_s, self.linear_blocks, self.style_linear_blocks):        
-        # for module_base, module_ctr, zero, zero_s, linear, linear_s in zip(self.output_blocks, self.style_output_blocks, self.zero_convs_dec, self.zero_convs_dec_s, self.linear_blocks, self.style_linear_blocks):        
-        #     x = torch.cat([x, hs_base.pop()], dim=-1)  # xs should have been populated before this loop
-        #     x = linear(x)
-        #     x = module_base(x, src_mask=mask, src_key_padding_mask=src_key_padding_mask, pos=pos)
-        #     x_s = torch.cat([x_s, hs_ctr.pop()], dim=-1)  # xs should have been populated before this loop
-        #     x_s = linear_s(x_s)
-        #     x_s = module_ctr(x_s, src_mask=style_mask, src_key_padding_mask=style_src_key_padding_mask, pos=style_pos)
-        #     if module_base != self.output_blocks[-1]:                 
-        #         x = x + self.alpha * zero_s(x_s)
-        #         x_s = x_s + zero(x) * self.alpha         
-        #         # x_s = torch.cat([x_s, zero(x) * self.alpha], dim=1)    
-        for i, (module, linear) in enumerate(zip(self.output_blocks, self.linear_blocks)):
-            x = torch.cat([x, hs_base.pop()], dim=-1)  # xs should have been populated before this loop
-            x = linear(x)
+    def forward(
+        self,
+        src,
+        style_src,
+        mask=None,
+        style_mask=None,
+        src_key_padding_mask=None,
+        style_src_key_padding_mask=None,
+        pos=None,
+        style_pos=None,
+        scale=1.0,
+    ):
+        skips = []
+        content_args = dict(
+            src_mask=mask, src_key_padding_mask=src_key_padding_mask, pos=pos
+        )
+        style_args = dict(
+            src_mask=style_mask,
+            src_key_padding_mask=style_src_key_padding_mask,
+            pos=style_pos,
+        )
+        for i, (content_layer, style_layer) in enumerate(
+            zip(self.input_blocks, self.style_input_blocks)
+        ):
+            src = content_layer(src, **content_args)
+            style_src = style_layer(style_src, **style_args)
+            src = src + self.alpha * scale * self.zero_convs_enc_s[i](style_src)
+            skips.append(src)
+            if i + 1 < len(self.input_blocks):
+                style_src = style_src + self.alpha * self.zero_convs_enc[i](src)
 
-            # if control is not None:
-            #     x = x + self.alpha * control[size-2-i]
+        src = self.middle_block(src, **content_args)
+        for module, linear in zip(self.output_blocks, self.linear_blocks):
+            src = linear(torch.cat([src, skips.pop()], dim=-1))
+            src = module(src, **content_args)
+        return self.norm(src) if self.norm is not None else src
 
-            x = module(x, src_mask=mask, src_key_padding_mask=src_key_padding_mask, pos=pos)            
-        if self.norm is not None:
-            x = self.norm(x)
-        return x        
 
 class ThreeStreamSkipTransformerEncoder(nn.Module):
     def __init__(self, encoder_layer, num_layers, norm=None,return_intermediate=False):

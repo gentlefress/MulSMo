@@ -1,7 +1,6 @@
 motion_vae:
   # Optional: mld_vae, vposert_vae
-  target: mld.models.architectures.mld_vae_temporal.MldVae
-  # target: mld.models.architectures.mld_vae.MldVae
+  target: mld.models.architectures.mld_vae.MldVae
   params:
     arch: 'encoder_decoder'
     ff_size: 1024

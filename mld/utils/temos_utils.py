@@ -4,8 +4,6 @@ import numpy as np
 import torch
 from torch import Tensor
 
-import mld.utils.geometry as geometry
-
 
 def lengths_to_mask(lengths: List[int],
                     device: torch.device,
@@ -42,6 +40,8 @@ def nfeats_of(rottype):
 
 
 def axis_angle_to(newtype, rotations):
+    from mld.utils import geometry
+
     if newtype in ["matrix"]:
         rotations = geometry.axis_angle_to_matrix(rotations)
         return rotations
@@ -63,6 +63,8 @@ def axis_angle_to(newtype, rotations):
 
 
 def matrix_to(newtype, rotations):
+    from mld.utils import geometry
+
     if newtype in ["matrix"]:
         return rotations
     if newtype in ["rotmat"]:
@@ -82,6 +84,8 @@ def matrix_to(newtype, rotations):
 
 
 def to_matrix(oldtype, rotations):
+    from mld.utils import geometry
+
     if oldtype in ["matrix"]:
         return rotations
     if oldtype in ["rotmat"]:
