@@ -1,14 +1,76 @@
-# MulSMo
+<h1 align="center">
+  MulSMo: Multimodal Stylized Motion Generation<br>
+  by Bidirectional Control Flow
+</h1>
 
-**Multimodal Stylized Motion Generation by Bidirectional Control Flow**
+<p align="center">
+  <a href="https://arxiv.org/abs/2412.09901"><img src="https://img.shields.io/badge/arXiv-2412.09901-B31B1B.svg?logo=arxiv&amp;logoColor=white" alt="arXiv 2412.09901"></a>&nbsp;<a href="https://arxiv.org/pdf/2412.09901"><img src="https://img.shields.io/badge/%F0%9F%93%84%20Paper-PDF-2563EB.svg" alt="📄 Paper PDF"></a>
+  <a href="#checkpoints"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Model-Weights-078572.svg" alt="🤖 Model weights"></a>&nbsp;<a href="#citation"><img src="https://img.shields.io/badge/%F0%9F%93%9A%20Cite-BibTeX-8250DF.svg" alt="📚 Cite with BibTeX"></a>
+</p>
 
-[Paper](https://arxiv.org/abs/2412.09901) · [PDF](https://arxiv.org/pdf/2412.09901) · [Training](#training) · [Checkpoints](#checkpoints) · [Tests](#offline-tests)
+<p align="center">
+  <a href="https://gentlefress.github.io/">Zhe Li</a><sup>1</sup> ·
+  Yisheng He<sup>2</sup> · Zhong Lei<sup>3</sup> · Weichao Shen<sup>2</sup> · Qi Zuo<sup>2</sup><br>
+  Lingteng Qiu<sup>2</sup> · Shenhao Zhu<sup>2</sup> · Zilong Dong<sup>2</sup> ·
+  Laurence T. Yang<sup>1†</sup> · Weihao Yuan<sup>2†</sup>
+</p>
 
-MulSMo generates motion from a content prompt and a reference style. A second Transformer stream exchanges features with a frozen motion generator through zero-initialized projections. A separately trained adaptor maps CLIP style descriptions into the motion style space.
+<p align="center">
+  <sup>1</sup> Huazhong University of Science and Technology ·
+  <sup>2</sup> Alibaba Group · <sup>3</sup> The University of Edinburgh<br>
+  <sub>† Corresponding authors</sub>
+</p>
 
-This repository provides the **MulSMo-MLD training variant**. The main experiments in the paper use MaTLD with LaMP. The released MLD backbone, style encoder and training recipe here do not establish reproduction of those results.
+<p align="center">
+  <a href="#method">🧩&nbsp;Method</a> &nbsp;·&nbsp;
+  <a href="#setup">🛠️&nbsp;Setup</a> &nbsp;·&nbsp;
+  <a href="#data">🗂️&nbsp;Data</a> &nbsp;·&nbsp;
+  <a href="#training">🚀&nbsp;Training</a> &nbsp;·&nbsp;
+  <a href="#offline-tests">🧪&nbsp;Tests</a>
+</p>
 
-## Setup
+<p align="center">
+  <a href="assets/multimodal.png"><img src="assets/multimodal.png" width="100%" alt="Motion sequences generated from four text styles and four images, including a penguin and a dinosaur"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S3.F6">Figure 6</a> · Style from text (top) and reference images (bottom).</em>
+</p>
+
+<details>
+<summary>🎭 See all three ways to control style</summary>
+
+<p align="center">
+  <a href="assets/teaser.png"><img src="assets/teaser.png" width="520" alt="Character animations driven by a chicken-like motion, the word Depressed, or a dinosaur image"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S1.F1">Figure 1</a> · A reference motion, a text description or an image can supply the style.</em>
+</p>
+
+</details>
+
+<details>
+<summary>🎬 Compare motion transfer with SMooDi on 100STYLE</summary>
+
+<p align="center">
+  <a href="assets/comparison.png"><img src="assets/comparison.png" width="100%" alt="Reference motions, SMooDi outputs and MulSMo outputs for four styles and action prompts"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S3.F7">Figure 7</a> · Reference motions (top), SMooDi (middle) and MulSMo (bottom).</em>
+</p>
+
+</details>
+
+<a id="method"></a>
+
+## 🧩 Method
+
+**MulSMo** separates what a character does from how it moves. For example, the prompt “walks in a circle” specifies the path, while a dinosaur image supplies the style. A learned adaptor maps text and image features into the same space as motion references.
+
+<p align="center">
+  <a href="assets/framework.png"><img src="assets/framework.png" width="100%" alt="A trainable style network exchanges features with a frozen motion generator through zero-initialized linear layers"></a><br>
+  <em><a href="https://arxiv.org/html/2412.09901v2#S1.F2">Figure 2</a> · Features flow in both directions between the trainable style network (green) and the frozen generator (blue).</em>
+</p>
+
+> [!NOTE]
+> This repository provides the **MulSMo-MLD** training variant. The figures above come from the [paper](https://arxiv.org/pdf/2412.09901), whose main experiments use MaTLD with LaMP. The provided training scripts cover motion conditioning and text–motion adaptor training.
+
+<a id="setup"></a>
+
+## 🛠️ Setup
 
 Run the commands from the repository root. Use a fresh Python environment with a PyTorch build suitable for your hardware. The CPU tests use PyTorch 2.6.0.
 
@@ -22,7 +84,9 @@ python train.py --help
 
 For CUDA, install the matching [PyTorch build](https://pytorch.org/get-started/locally/) before installing the remaining requirements. The trainer selects CUDA when available. Use `--device cpu` for local checks.
 
-### Checkpoints
+<a id="checkpoints"></a>
+
+### 📦 Checkpoints
 
 | File | Purpose |
 | --- | --- |
@@ -46,7 +110,9 @@ The historical `mulsmo.ckpt` has a different architecture. Keep it separate from
 
 The first diffusion run loads `openai/clip-vit-large-patch14` (768 dimensions). The adaptor uses `openai/clip-vit-base-patch32` (512 dimensions). Set `--clip` to a local Hugging Face model directory containing the projected text encoder and tokenizer for offline training.
 
-## Data
+<a id="data"></a>
+
+## 🗂️ Data
 
 Use preprocessed HumanML3D and 100STYLE features with the same joint order and normalization convention. Obtain the datasets and their splits separately. Raw BVH files need conversion before training. The training code reads the following layout.
 
@@ -76,7 +142,9 @@ datasets/
 
 Change paths in [configs/assets.yaml](configs/assets.yaml) or pass `--human-root` and `--style-root`. CLI arguments override YAML defaults. The active training options are defined in [cli.py](mld/training/cli.py). Legacy evaluation, logging and device fields in the YAML files are ignored by the new trainer.
 
-## Training
+<a id="training"></a>
+
+## 🚀 Training
 
 ### MulSMo-MLD
 
@@ -135,7 +203,9 @@ python train.py --output outputs/mulsmo --resume outputs/mulsmo/last.pt --epochs
 
 Each checkpoint contains `args`, `epoch`, `optimizer` and `state_dict`. Model keys use the prefixes `denoiser.` for MulSMo, `vae.` and `denoiser.` for vanilla MLD, `style_encoder.` and `centers.` for classification, and `textproj.` for the adaptor. External CLIP weights stay separate.
 
-## Offline tests
+<a id="offline-tests"></a>
+
+## 🧪 Offline tests
 
 ```bash
 python -m pip install pytest
@@ -144,7 +214,9 @@ HF_HUB_OFFLINE=1 python -m pytest -q
 
 The tests create synthetic motions, random model weights and a tiny local CLIP text model. They exercise padding, data checks, frozen parameters, zero-initialized control, all training stages and optimizer resume. These checks measure functional correctness only. Full training on the original datasets and CUDA scaling have not been validated here.
 
-## Citation
+<a id="citation"></a>
+
+## 📚 Citation
 
 ```bibtex
 @article{li2024mulsmo,
@@ -156,6 +228,8 @@ The tests create synthetic motions, random model weights and a tiny local CLIP t
 }
 ```
 
-## Third-party materials
+<a id="third-party-materials"></a>
+
+## 📜 Third-party materials
 
 This code builds on MLD and uses CLIP, HumanML3D and 100STYLE. Datasets and checkpoints are distributed separately. Existing source notices still apply, including those in [geometry.py](mld/utils/geometry.py) and [the SMPL preparation utility](prepare/merge_smplh_mano.py). This repository does not grant a blanket license for those materials.
