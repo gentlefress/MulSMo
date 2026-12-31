@@ -10,9 +10,15 @@
 
 <p align="center">
   <a href="https://gentlefress.github.io/">Zhe Li</a><sup>1</sup> ·
-  Yisheng He<sup>2</sup> · Zhong Lei<sup>3</sup> · Weichao Shen<sup>2</sup> · Qi Zuo<sup>2</sup><br>
-  Lingteng Qiu<sup>2</sup> · Shenhao Zhu<sup>2</sup> · Zilong Dong<sup>2</sup> ·
-  Laurence T. Yang<sup>1†</sup> · Weihao Yuan<sup>2†</sup>
+  <a href="https://scholar.google.com/citations?user=UM4qFCsAAAAJ&amp;hl=en">Yisheng He</a><sup>2</sup> ·
+  <a href="https://zhongleilz.github.io/">Lei Zhong</a><sup>3</sup> ·
+  <a href="https://scholar.google.com/citations?user=7gTmYHkAAAAJ&amp;hl=zh-CN">Weichao Shen</a><sup>2</sup> ·
+  <a href="https://hitsz-zuoqi.github.io/">Qi Zuo</a><sup>2</sup><br>
+  <a href="https://lingtengqiu.github.io/">Lingteng Qiu</a><sup>2</sup> ·
+  <a href="https://scholar.google.com/citations?user=oUGFmssAAAAJ&amp;hl=en">Shenhao Zhu</a><sup>2</sup> ·
+  <a href="https://openreview.net/profile?id=~Zilong_Dong2">Zilong Dong</a><sup>2</sup> ·
+  <a href="https://scholar.google.com/citations?user=a39Yz5cAAAAJ&amp;hl=en">Laurence T. Yang</a><sup>1†</sup> ·
+  <a href="https://www.weihao-yuan.com/">Weihao Yuan</a><sup>2†</sup>
 </p>
 
 <p align="center">
@@ -226,7 +232,7 @@ The tests create synthetic motions, random model weights and a tiny local CLIP t
 ```bibtex
 @article{li2024mulsmo,
   title   = {{MulSMo}: Multimodal Stylized Motion Generation by Bidirectional Control Flow},
-  author  = {Li, Zhe and He, Yisheng and Lei, Zhong and Shen, Weichao and Zuo, Qi and
+  author  = {Li, Zhe and He, Yisheng and Zhong, Lei and Shen, Weichao and Zuo, Qi and
              Qiu, Lingteng and Zhu, Shenhao and Dong, Zilong and Yang, Laurence T. and Yuan, Weihao},
   journal = {arXiv preprint arXiv:2412.09901},
   year    = {2024}
