@@ -4,6 +4,10 @@
 </h1>
 
 <p align="center">
+  <strong>Accepted by Transactions on Image Processing</strong>
+</p>
+
+<p align="center">
   <a href="https://arxiv.org/abs/2412.09901"><img src="https://img.shields.io/badge/arXiv-2412.09901-B31B1B.svg?logo=arxiv&amp;logoColor=white" alt="arXiv 2412.09901"></a>&nbsp;<a href="https://arxiv.org/pdf/2412.09901"><img src="https://img.shields.io/badge/%F0%9F%93%84%20Paper-PDF-2563EB.svg" alt="📄 Paper PDF"></a>
   <a href="#checkpoints"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Model-Weights-078572.svg" alt="🤖 Model weights"></a>&nbsp;<a href="#citation"><img src="https://img.shields.io/badge/%F0%9F%93%9A%20Cite-BibTeX-8250DF.svg" alt="📚 Cite with BibTeX"></a>
 </p>
